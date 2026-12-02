@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{baseUrl}}/api/nilai"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nim": "001",
+      "tugas": 80,
+      "uts": 70,
+      "uas": 90
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status code 200', () => {
+        pm.response.to.have.status(200);
+      });
+      pm.test('format response sesuai kontrak', () => {
+        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');
+        const data = pm.response.json();
+        pm.expect(data.nim).to.be.a('string');
+        pm.expect(data.status).to.be.oneOf(['Lulus', 'Tidak Lulus']);
+      });
+      pm.test('hasil Lulus', () => {
+        pm.expect(pm.response.json().status).to.eql('Lulus');
+      });
+    language: text/javascript
+order: 1000

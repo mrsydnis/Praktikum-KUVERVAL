@@ -1,0 +1,4 @@
+$kind: collection
+description: Koleksi pengujian API Pertemuan 14 (API-01 s.d. API-06)
+variables:
+  baseUrl: http://127.0.0.1:8000

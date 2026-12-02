@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{baseUrl}}/api/nilai"
+method: POST
+headers:
+  Content-Type: application/json
+  X-Simulasi: db-gagal
+body:
+  type: text
+  content: |-
+    {
+      "nim": "005",
+      "tugas": 80,
+      "uts": 70,
+      "uas": 90
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('status code 503', () => {
+        pm.response.to.have.status(503);
+      });
+      pm.test('response berisi pesan error', () => {
+        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');
+        const data = pm.response.json();
+        pm.expect(data.error).to.be.a('string');
+      });
+    language: text/javascript
+order: 5000

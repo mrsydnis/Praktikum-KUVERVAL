@@ -1,0 +1,96 @@
+name: Pipeline Pengujian
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  unit:
+    name: 1. Unit test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest unit -v
+
+  integration:
+    name: 2. Integration & Objectives
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest integration objectives -v
+
+  api:
+    name: 3. API test (Postman)
+    needs: integration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm install -g postman-cli
+      - name: Jalankan aplikasi dan tunggu siap
+        run: |
+          nohup python app_login.py > /tmp/app.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/ > /dev/null && exit 0
+            sleep 0.5
+          done
+          echo "Aplikasi tidak siap dalam batas waktu"
+          exit 1
+      - run: >-
+          postman collection run
+          postman/lab14.postman_collection.json
+
+  e2e:
+    name: 4. System test (Cypress)
+    needs: api
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm install
+      - run: npx cypress install
+      - name: Jalankan aplikasi dan tunggu siap
+        run: |
+          nohup python app_login.py > /tmp/app.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/ > /dev/null && exit 0
+            sleep 0.5
+          done
+          echo "Aplikasi tidak siap dalam batas waktu"
+          exit 1
+      - run: npx cypress run --browser chrome
+      - name: Simpan screenshot jika gagal
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshot-cypress
+          path: cypress/screenshots
+          if-no-files-found: ignore
+
+  deploy:
+    name: 5. Deploy (simulasi)
+    needs: e2e
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Semua quality gate lulus. Di proyek nyata, di sini aplikasi dirilis."

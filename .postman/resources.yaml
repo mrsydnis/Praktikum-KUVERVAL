@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 08de3b14-7ad6-4259-8bc2-fe9b405d23dd
+
+cloudResources:
+  collections:
+    ../postman/collections/Lab 14 - API Nilai Mahasiswa: 0d019ba6-26df-425a-afad-2679db83112c
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

@@ -1,0 +1,13 @@
+{
+  "name": "lab14-automatic-testing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Praktikum Pertemuan 14: Automatic Testing (Unit, Integration, API, System E2E, CI/CD)",
+  "scripts": {
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run --browser chrome"
+  },
+  "devDependencies": {
+    "cypress": "^15.0.0"
+  }
+}

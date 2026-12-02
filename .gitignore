@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Node & Cypress
+node_modules/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
